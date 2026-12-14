@@ -29,6 +29,10 @@ docker compose ps
 docker compose logs postgres
 ```
 
+En Docker Desktop para Windows, cada script se monta individualmente como solo lectura.
+Esto evita superponer archivos sobre un directorio completo montado con `:ro`. El orden
+de `01_esquema.sql` a `10_vistas_impares.sql` determina sus dependencias.
+
 En un volumen nuevo, Compose instala automáticamente el esquema, las diez tablas,
 restricciones, triggers, datos ficticios, funciones, procedimientos, vistas e índices en
 el orden de sus dependencias. No ejecuta consultas demostrativas ni pruebas que cambien
@@ -45,6 +49,26 @@ Get-Content .\sql\ejercicios_impares\06_funciones.sql -Raw |
 
 Detenga sin borrar datos con `docker compose stop`. No use `docker compose down -v` salvo
 que quiera eliminar deliberadamente el volumen.
+
+Para comprobar una instalación nueva sin reutilizar ni eliminar el volumen habitual,
+asigne temporalmente otro contenedor, volumen y puerto. Use nombres nuevos si ya existen:
+
+```powershell
+$env:POSTGRES_CONTAINER_NAME = 'crm_postgres_validacion_20261214'
+$env:POSTGRES_VOLUME_NAME = 'crm_postgres_datos_validacion_20261214'
+$env:POSTGRES_PORT = '55435'
+
+docker compose -p crm_validacion config
+docker compose -p crm_validacion up -d
+docker compose -p crm_validacion ps
+docker compose -p crm_validacion logs postgres
+docker compose -p crm_validacion exec -T postgres sh -lc `
+  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SET search_path TO crm, public; SELECT count(*) AS tablas FROM information_schema.tables WHERE table_schema = ''crm'' AND table_type = ''BASE TABLE'';"'
+
+# Elimina el contenedor y la red de validación, pero conserva su volumen.
+docker compose -p crm_validacion down
+Remove-Item Env:POSTGRES_CONTAINER_NAME, Env:POSTGRES_VOLUME_NAME, Env:POSTGRES_PORT
+```
 
 ## Conexión y comprobación
 
