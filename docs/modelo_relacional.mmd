@@ -1,0 +1,116 @@
+erDiagram
+  CATEGORIAS_CLIENTE ||--o{ CLIENTES : clasifica
+  ASESORES ||--o{ CLIENTES : atiende
+  CLIENTES ||--o{ CONTACTOS : tiene
+  CLIENTES ||--o{ OPORTUNIDADES : genera
+  ASESORES ||--o{ OPORTUNIDADES : gestiona
+  ETAPAS ||--o{ OPORTUNIDADES : ubica
+  OPORTUNIDADES ||--o{ DETALLE_OPORTUNIDAD : contiene
+  PRODUCTOS ||--o{ DETALLE_OPORTUNIDAD : participa
+  CLIENTES ||--o{ ACTIVIDADES : recibe
+  OPORTUNIDADES o|--o{ ACTIVIDADES : relaciona
+  ASESORES ||--o{ ACTIVIDADES : realiza
+
+  CATEGORIAS_CLIENTE {
+    integer categoria_id PK
+    varchar nombre UK
+    varchar estado
+  }
+
+  ASESORES {
+    integer asesor_id PK
+    varchar documento UK
+    varchar nombres
+    varchar apellidos
+    varchar correo UK
+    varchar estado
+    date fecha_vinculacion
+  }
+
+  CLIENTES {
+    integer cliente_id PK
+    varchar tipo_cliente
+    varchar tipo_identificacion "UNIQUE compuesto con numero_identificacion"
+    varchar numero_identificacion "UNIQUE compuesto con tipo_identificacion"
+    varchar nombre_razon_social
+    varchar correo
+    varchar telefono
+    varchar ciudad
+    date fecha_registro
+    varchar estado
+    integer categoria_id FK
+    integer asesor_id FK
+    timestamptz updated_at
+  }
+
+  CONTACTOS {
+    integer contacto_id PK
+    integer cliente_id FK
+    varchar nombres
+    varchar apellidos
+    varchar cargo
+    varchar correo
+    varchar telefono
+    varchar estado
+  }
+
+  PRODUCTOS {
+    integer producto_id PK
+    varchar codigo UK
+    varchar nombre
+    varchar tipo
+    numeric precio_referencia
+    varchar estado
+  }
+
+  ETAPAS {
+    integer etapa_id PK
+    varchar nombre UK
+    smallint orden UK
+    varchar estado
+  }
+
+  OPORTUNIDADES {
+    integer oportunidad_id PK
+    varchar titulo
+    integer cliente_id FK
+    integer asesor_id FK
+    integer etapa_id FK
+    varchar estado
+    date fecha_creacion
+    date fecha_esperada_cierre
+    date fecha_real_cierre
+    text motivo_perdida
+  }
+
+  DETALLE_OPORTUNIDAD {
+    integer detalle_id PK
+    integer oportunidad_id FK "UNIQUE compuesto con producto_id"
+    integer producto_id FK "UNIQUE compuesto con oportunidad_id"
+    integer cantidad
+    numeric precio_unitario
+  }
+
+  ACTIVIDADES {
+    integer actividad_id PK
+    integer cliente_id FK
+    integer oportunidad_id FK
+    integer asesor_id FK
+    varchar tipo
+    text descripcion
+    timestamptz fecha_vencimiento
+    varchar estado
+    timestamptz fecha_finalizacion
+    timestamptz fecha_creacion
+  }
+
+  AUDITORIA {
+    bigint auditoria_id PK
+    varchar tabla
+    varchar operacion
+    integer registro_id
+    jsonb valores_anteriores
+    jsonb valores_nuevos
+    text usuario_bd
+    timestamptz fecha
+  }
