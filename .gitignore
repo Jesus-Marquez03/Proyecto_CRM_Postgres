@@ -1,0 +1,8 @@
+.env
+*.zip
+/referencias/
+*.log
+tmp_pg_validation/
+package_test_pg/
+.vscode/
+.idea/
