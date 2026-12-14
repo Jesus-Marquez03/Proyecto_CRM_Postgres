@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16
-    container_name: crm_postgres
+    container_name: ${POSTGRES_CONTAINER_NAME:-crm_postgres}
     restart: unless-stopped
     env_file: [.env]
     environment:
@@ -12,7 +12,10 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - crm_postgres_data:/var/lib/postgresql/data
-      - ./sql/init:/docker-entrypoint-initdb.d:ro
+      - ./sql/init/01_esquema.sql:/docker-entrypoint-initdb.d/01_esquema.sql:ro
+      - ./sql/init/02_tablas.sql:/docker-entrypoint-initdb.d/02_tablas.sql:ro
+      - ./sql/init/03_integridad.sql:/docker-entrypoint-initdb.d/03_integridad.sql:ro
+      - ./sql/init/04_datos_prueba.sql:/docker-entrypoint-initdb.d/04_datos_prueba.sql:ro
       - ./sql/ejercicios_pares/06_funciones.sql:/docker-entrypoint-initdb.d/05_funciones.sql:ro
       - ./sql/ejercicios_impares/06_funciones.sql:/docker-entrypoint-initdb.d/06_funciones_impares.sql:ro
       - ./sql/ejercicios_pares/05_procedimientos.sql:/docker-entrypoint-initdb.d/07_procedimientos.sql:ro
@@ -27,4 +30,4 @@ services:
       start_period: 10s
 volumes:
   crm_postgres_data:
-    name: crm_postgres_data
+    name: ${POSTGRES_VOLUME_NAME:-crm_postgres_data}
